@@ -1,0 +1,85 @@
+﻿@model IEnumerable<WebApplication.DTOs.AppointmentDto>
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Randevularım</h2>
+    <a asp-action="BookAppointment" class="btn btn-success">+ Yeni Randevu Al</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz oluşturulmuş bir randevunuz bulunmuyor.</div>
+}
+else
+{
+    <table class="table table-bordered table-hover shadow-sm bg-white align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Tarih</th>
+                <th>Saat</th>
+                <th>Evcil Hayvan</th>
+                <th>Veteriner Hekim</th>
+                <th>Hizmet</th>
+                <th>Ücret</th>
+                <th>Durum</th>
+                <th>Hekim Notu</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.AppointmentDate</td>
+                    <td>@item.StartTime - @item.EndTime</td>
+                    <td><strong>@item.PetName</strong></td>
+                    <td>@item.VeterinarianName</td>
+                    <td>@item.ServiceName</td>
+                    <td>@item.Price.ToString("C2")</td>
+                    <td>
+                        @if (item.Status == "Bekliyor")
+                        {
+                            <span class="badge bg-warning text-dark">Onay Bekliyor</span>
+                        }
+                        else if (item.Status == "Onaylandi")
+                        {
+                            <span class="badge bg-primary">Onaylandı</span>
+                        }
+                        else if (item.Status == "Tamamlandi")
+                        {
+                            <span class="badge bg-success">Tamamlandı</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Reddedildi</span>
+                        }
+                    </td>
+                    <td>@(item.VeterinarianNotes ?? "-")</td>
+                    <td>
+                        @if (item.Status == "Bekliyor")
+                        {
+                            <form asp-action="CancelAppointment" asp-route-id="@item.Id" method="post" onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-muted small">-</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,99 @@
+﻿@model WebApplication.DTOs.CreateAppointmentRequest
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">Yeni Veteriner Randevusu</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="BookAppointment" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Evcil Hayvanınız</label>
+                        <select asp-for="PetId" asp-items="ViewBag.Pets" class="form-select"></select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Veteriner Hekim</label>
+                        <select asp-for="VeterinarianId" asp-items="ViewBag.Veterinarians" id="vetSelect" class="form-select"></select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Hizmet / İşlem</label>
+                        <select asp-for="ServiceItemId" asp-items="ViewBag.Services" id="serviceSelect" class="form-select"></select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="AppointmentDate" class="form-label">Randevu Tarihi</label>
+                        <input asp-for="AppointmentDate" type="date" id="dateInput" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Uygun Randevu Saatleri (Müsaitlik Kontrolü)</label>
+                        <div id="slotsContainer" class="d-flex flex-wrap gap-2 mb-2">
+                            <span class="text-muted small">Saatleri görmek için tarih ve hekim seçin...</span>
+                        </div>
+                        <input asp-for="StartTime" type="time" id="startTimeInput" class="form-control" readonly />
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">Randevu Talebi Oluştur</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function loadAvailableSlots() {
+            const vetId = document.getElementById('vetSelect').value;
+            const serviceId = document.getElementById('serviceSelect').value;
+            const date = document.getElementById('dateInput').value;
+            const container = document.getElementById('slotsContainer');
+
+            if (!vetId || !serviceId || !date) return;
+
+            container.innerHTML = '<span class="text-muted small">Müsait saatler kontrol ediliyor...</span>';
+
+            try {
+                const res = await fetch(`/api/clinic/available-slots?vetId=${vetId}&date=${date}&serviceId=${serviceId}`);
+                if (!res.ok) {
+                    container.innerHTML = '<span class="text-danger small">Bu seçim için saat bilgisi alınamadı.</span>';
+                    return;
+                }
+                const data = await res.json();
+                container.innerHTML = '';
+
+                if (!data.availableTimes || data.availableTimes.length === 0) {
+                    container.innerHTML = '<span class="text-danger small">Seçilen günde uygun saat bulunmuyor (Hekim izinli veya dolu).</span>';
+                    return;
+                }
+
+                data.availableTimes.forEach(time => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'btn btn-outline-primary btn-sm';
+                    btn.textContent = time;
+                    btn.onclick = () => {
+                        document.querySelectorAll('#slotsContainer button').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        document.getElementById('startTimeInput').value = time;
+                    };
+                    container.appendChild(btn);
+                });
+            } catch {
+                container.innerHTML = '<span class="text-danger small">Sunucu bağlantı hatası.</span>';
+            }
+        }
+
+        document.getElementById('vetSelect').addEventListener('change', loadAvailableSlots);
+        document.getElementById('serviceSelect').addEventListener('change', loadAvailableSlots);
+        document.getElementById('dateInput').addEventListener('change', loadAvailableSlots);
+        window.addEventListener('DOMContentLoaded', loadAvailableSlots);
+    </script>
+}

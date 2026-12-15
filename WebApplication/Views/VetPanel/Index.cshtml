@@ -1,0 +1,123 @@
+﻿@model IEnumerable<WebApplication.Models.Appointment>
+@using WebApplication.Models
+@{
+    ViewData["Title"] = "Veteriner Hekim Paneli";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Hekim Randevu & Muayene Paneli</h2>
+    @if (ViewBag.VetName != null)
+    {
+        <span class="badge bg-info text-dark fs-6">Hoş geldiniz, @ViewBag.VetName</span>
+    }
+</div>
+
+@if (ViewBag.Warning != null)
+{
+    <div class="alert alert-warning">@ViewBag.Warning</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Size atanmış henüz bir randevu bulunmuyor.</div>
+}
+else
+{
+    <table class="table table-bordered table-hover bg-white shadow-sm align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Tarih & Saat</th>
+                <th>Hasta (Hayvan)</th>
+                <th>Sahibi</th>
+                <th>Hizmet</th>
+                <th>Durum</th>
+                <th>Muayene Notu & İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        <strong>@item.AppointmentDateTime.ToString("dd.MM.yyyy")</strong><br />
+                        <small>@item.AppointmentDateTime.ToString("HH:mm") (@item.DurationMinutes dk)</small>
+                    </td>
+                    <td>
+                        <strong>@item.Pet?.Name</strong><br />
+                        <small class="text-muted">@item.Pet?.Species / @item.Pet?.Breed</small><br />
+                        <a asp-action="AddVaccination" asp-route-petId="@item.PetId" class="btn btn-outline-secondary btn-sm mt-1">
+                            + Aşı İşle
+                        </a>
+
+                        @if (item.Pet?.Vaccinations != null && item.Pet.Vaccinations.Any())
+                        {
+                            <div class="mt-2 small">
+                                @foreach (var v in item.Pet.Vaccinations)
+                                {
+                                    <div class="d-flex align-items-center gap-1 mt-1">
+                                        <span class="badge bg-light text-dark border">@v.VaccineName</span>
+                                        <a asp-action="EditVaccination" asp-route-id="@v.Id" class="text-warning text-decoration-none">Düzenle</a>
+                                        <form asp-action="DeleteVaccination" asp-route-id="@v.Id" method="post" class="d-inline" onsubmit="return confirm('Aşı kaydını silmek istiyor musunuz?');">
+                                            <button type="submit" class="btn btn-link btn-sm text-danger p-0">Sil</button>
+                                        </form>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </td>
+                    <td>@item.Pet?.Owner?.FullName</td>
+                    <td>@item.ServiceItem?.Name</td>
+                    <td>
+                        @if (item.Status == AppointmentStatus.Bekliyor)
+                        {
+                            <span class="badge bg-warning text-dark">Bekliyor</span>
+                        }
+                        else if (item.Status == AppointmentStatus.Onaylandi)
+                        {
+                            <span class="badge bg-primary">Onaylandı</span>
+                        }
+                        else if (item.Status == AppointmentStatus.Tamamlandi)
+                        {
+                            <span class="badge bg-success">Tamamlandı</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Reddedildi</span>
+                        }
+                    </td>
+                    <td style="min-width: 280px;">
+                        <form asp-action="UpdateStatus" method="post">
+                            <input type="hidden" name="appointmentId" value="@item.Id" />
+                            <div class="mb-2">
+                                <input type="text" name="examinationNote" value="@item.ExaminationNote"
+                                       class="form-control form-control-sm" placeholder="Muayene / tedavi notu..." />
+                            </div>
+                            <div class="d-flex gap-1 flex-wrap">
+                                <button type="submit" name="status" value="@AppointmentStatus.Onaylandi"
+                                        class="btn btn-primary btn-sm">
+                                    Onayla
+                                </button>
+                                <button type="submit" name="status" value="@AppointmentStatus.Tamamlandi"
+                                        class="btn btn-success btn-sm">
+                                    Tamamla
+                                </button>
+                                <button type="submit" name="status" value="@AppointmentStatus.Reddedildi"
+                                        class="btn btn-danger btn-sm">
+                                    Reddet
+                                </button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

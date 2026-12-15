@@ -1,0 +1,69 @@
+﻿@model IEnumerable<WebApplication.Models.Pet>
+@{
+    ViewData["Title"] = "Evcil Hayvanlarım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Evcil Hayvanlarım</h2>
+    <a asp-action="AddPet" class="btn btn-primary">+ Yeni Hayvan Ekle</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz kayıtlı bir evcil hayvanınız bulunmuyor.</div>
+}
+else
+{
+    <div class="row">
+        @foreach (var pet in Model)
+        {
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-light d-flex justify-content-between">
+                        <strong>@pet.Name</strong>
+                        <span class="badge bg-secondary">@pet.Species - @pet.Breed</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1"><strong>Kilo:</strong> @pet.WeightKg kg</p>
+                        <p class="mb-3"><strong>Doğum Tarihi:</strong> @pet.BirthDate.ToString("dd.MM.yyyy")</p>
+
+                        <h6>Aşı Geçmişi</h6>
+                        @if (pet.Vaccinations != null && pet.Vaccinations.Any())
+                        {
+                            <ul class="list-group list-group-flush">
+                                @foreach (var vac in pet.Vaccinations)
+                                {
+                                    <li class="list-group-item px-0 py-1 d-flex justify-content-between">
+                                        <span>@vac.VaccineName (@vac.AdministeredDate.ToString("dd.MM.yyyy"))</span>
+                                        @if (vac.NextDueDate.HasValue)
+                                        {
+                                            <small class="text-danger">Sonraki: @vac.NextDueDate.Value.ToString("dd.MM.yyyy")</small>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <small class="text-muted">Kayıtlı aşı bulunmuyor.</small>
+                        }
+                    </div>
+                    <div class="card-footer bg-white d-flex justify-content-between">
+                        <a asp-action="BookAppointment" class="btn btn-sm btn-outline-success">Randevu Al</a>
+                        <div class="d-flex gap-1">
+                            <a asp-action="EditPet" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-warning">Düzenle</a>
+                            <form asp-action="DeletePet" asp-route-id="@pet.Id" method="post" onsubmit="return confirm('@pet.Name kaydını silmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

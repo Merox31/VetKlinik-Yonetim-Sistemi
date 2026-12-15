@@ -1,0 +1,98 @@
+﻿@{
+    ViewData["Title"] = "Ana Sayfa";
+    var services = ViewBag.Services as List<WebApplication.Models.ServiceItem> ?? new();
+    var vets = ViewBag.Veterinarians as List<WebApplication.Models.Veterinarian> ?? new();
+}
+
+<div class="p-5 mb-4 bg-light rounded-3 border shadow-sm">
+    <div class="container-fluid py-3">
+        <h1 class="display-5 fw-bold text-primary">VetKlinik Yönetim Sistemine Hoş Geldiniz</h1>
+        <p class="col-md-9 fs-5 text-muted">
+            Evcil dostlarınızın muayene, aşı takvimi ve tedavi süreçlerini tek noktadan yönetin.
+            Uzman veteriner hekimlerimizden müsait saatlere göre anında online randevu oluşturun.
+        </p>
+
+        @if (User.Identity == null || !User.Identity.IsAuthenticated)
+        {
+            <div class="d-flex gap-2 mt-3">
+                <a asp-controller="Account" asp-action="Register" class="btn btn-success btn-lg">Hemen Kayıt Ol</a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary btn-lg">Giriş Yap</a>
+            </div>
+        }
+        else if (User.IsInRole("Uye"))
+        {
+            <div class="d-flex gap-2 mt-3">
+                <a asp-controller="Owner" asp-action="BookAppointment" class="btn btn-success btn-lg">+ Online Randevu Al</a>
+                <a asp-controller="Owner" asp-action="MyPets" class="btn btn-outline-primary btn-lg">Evcil Hayvanlarım</a>
+            </div>
+        }
+        else if (User.IsInRole("Veteriner"))
+        {
+            <a asp-controller="VetPanel" asp-action="Index" class="btn btn-info btn-lg text-dark">Hekim Randevu Paneline Git</a>
+        }
+        else if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-warning btn-lg">Admin Yönetim Paneline Git</a>
+        }
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Klinik Hizmetlerimiz</h5>
+            </div>
+            <div class="card-body">
+                @if (!services.Any())
+                {
+                    <p class="text-muted mb-0">Henüz tanımlı hizmet bulunmuyor.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var s in services)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>@s.Name</strong>
+                                    <small class="text-muted d-block">Ortalama Süre: @s.DurationMinutes dakika</small>
+                                </div>
+                                <span class="badge bg-primary rounded-pill fs-6">@s.Price.ToString("C2")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Veteriner Hekim Kadromuz</h5>
+            </div>
+            <div class="card-body">
+                @if (!vets.Any())
+                {
+                    <p class="text-muted mb-0">Henüz atanmış veteriner hekim bulunmuyor. Admin panelinden atama yapabilirsiniz.</p>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var v in vets)
+                        {
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-1 fw-bold">@v.FullName</h6>
+                                    <span class="badge bg-info text-dark">@v.Specialty</span>
+                                </div>
+                                <small class="text-muted">Klinik: @(v.Clinic?.Name ?? "Merkez Klinik")</small>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

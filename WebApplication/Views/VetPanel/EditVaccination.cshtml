@@ -1,0 +1,47 @@
+﻿@model WebApplication.Models.VaccinationRecord
+@{
+    ViewData["Title"] = "Aşı Kaydı Düzenle";
+    var pet = ViewBag.Pet as WebApplication.Models.Pet;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">Aşı Kaydı Güncelle - @pet?.Name</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="EditVaccination" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="PetId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="VaccineName" class="form-label">Aşı Adı</label>
+                        <input asp-for="VaccineName" class="form-control" />
+                        <span asp-validation-for="VaccineName" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="AdministeredDate" class="form-label">Uygulama Tarihi</label>
+                            <input asp-for="AdministeredDate" type="date" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="NextDueDate" class="form-label">Sonraki Doz Tarihi</label>
+                            <input asp-for="NextDueDate" type="date" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Notes" class="form-label">Hekim Notu</label>
+                        <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning">Güncelle</button>
+                    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
