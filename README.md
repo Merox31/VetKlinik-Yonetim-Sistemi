@@ -85,5 +85,13 @@ Accept: application/json
 - `GetAvailableVeterinarians`: Klinikteki aktif veteriner hekimleri ve hizmetleri sorgular.
 
 ### MCP İstemci Çağrısı Ekran Görüntüsü
-
+<img width="366" height="832" alt="image" src="https://github.com/user-attachments/assets/f6665454-ef97-4d86-9a1b-7705a429ef14" />
 ## 5. Uygulama Ekran Görüntüleri
+<img width="1882" height="988" alt="image" src="https://github.com/user-attachments/assets/a59a6503-8756-477e-85c9-ed1f205dfd9f" />
+<img width="1893" height="985" alt="image" src="https://github.com/user-attachments/assets/f2f511db-1b43-4672-90e2-80a3325ffdd6" />
+<img width="1879" height="987" alt="image" src="https://github.com/user-attachments/assets/d3d80804-0503-404d-82f1-6763a0a4e303" />
+
+
+
+
+
