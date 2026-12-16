@@ -1,20 +1,89 @@
 # VetKlinik Yönetim Sistemi (ASP.NET Core MVC + REST API + MCP)
 
-Sakarya Üniversitesi Web Programlama dersi kapsamında geliştirilmiş, rol tabanlı yetkilendirme ve Yapay Zeka Model Context Protocol (MCP) entegrasyonuna sahip veteriner klinik yönetim uygulaması.
+- **Öğrenci Numarası / Adı Soyadı:** b241200370 - Efe Meriç Güler
+- **Ders Grubu:** Web Programlama A Grubu
+- **GitHub Bağlantısı:** https://github.com/Merox31/VetKlinik-Yonetim-Sistemi
 
-## Kullanılan Teknolojiler
+## 1. Proje Tanıtımı
+Sakarya Üniversitesi Web Programlama dersi kapsamında geliştirilmiş; rol tabanlı yetkilendirme, IDOR koruması, randevu çakışma kontrolü, RESTful API ve Yapay Zeka Model Context Protocol (MCP) entegrasyonuna sahip veteriner klinik yönetim uygulamasıdır.
+
+### Kullanılan Teknolojiler
 - **Backend:** ASP.NET Core MVC (.NET), Entity Framework Core, SQL Server
-- **Kimlik Doğrulama & Yetkilendirme:** ASP.NET Core Identity (Rol bazlı erişim: `Admin`, `Veteriner`, `Uye`)
+- **Kimlik Doğrulama & Yetkilendirme:** ASP.NET Core Identity (`Admin`, `Veteriner`, `Uye` rolleri)
 - **API & Yapay Zeka Entegrasyonu:** RESTful API (`ClinicApiController`), Model Context Protocol (`VetClinicMcpTools`)
 
-## Varsayılan Test Hesapları (Şifre: `sau`)
+### Varsayılan Test Hesapları (Şifre: `sau`)
 - **Admin:** `b241200370@sakarya.edu.tr`
 - **Veteriner Hekim 1:** `vet1@sakarya.edu.tr`
 - **Veteriner Hekim 2:** `vet2@sakarya.edu.tr`
 - **Üye 1:** `uye@sakarya.edu.tr`
 - **Üye 2:** `uye2@sakarya.edu.tr`
 
-## Güvenlik ve Mimari Özellikler
-- **Tam CRUD & IDOR Koruması:** Tüm varlıklar için CRUD işlemleri uygulanmış; üye işlemlerinde `OwnerId` doğrulaması ile yetkisiz kayıt erişimi engellenmiştir.
-- **Randevu Çakışma Kontrolü:** Aynı veteriner hekimin aynı tarih ve saat aralığına çift randevu alması servis katmanında engellenir.
-- **MCP Yetkilendirme & Veri İzolasyonu:** `/mcp` uç noktası `.RequireAuthorization()` ile korunur; MCP araçları `IHttpContextAccessor` üzerinden kullanıcı rolüne göre veri filtrelemesi yapar.
+## 2. Veritabanı Modeli (ER Diyagramı)
+
+```mermaid
+erDiagram
+    ApplicationUser ||--o{ Pet : "sahip olur"
+    ApplicationUser ||--o| Veterinarian : "hesabi"
+    Clinic ||--o{ Veterinarian : "calistirir"
+    Clinic ||--o{ ServiceItem : "sunar"
+    Veterinarian ||--o{ VeterinarianSchedule : "calisma saati"
+    Veterinarian ||--o{ Appointment : "bakar"
+    Pet ||--o{ Appointment : "randevu alir"
+    Pet ||--o{ VaccinationRecord : "asi kaydi"
+    ServiceItem ||--o{ Appointment : "hizmet turu"
+```
+
+## 3. REST API Uç Noktaları ve Örnek İstek/Cevap
+`ClinicApiController` üzerinden LINQ filtrelemeli RESTful servisler sunulmaktadır.
+
+- `GET /api/clinic/veterinarians` — Tüm veteriner hekimleri, uzmanlık alanlarını ve verdikleri hizmetleri listeler.
+- `GET /api/clinic/services` — Klinik hizmetlerini, sürelerini ve ücretlerini getirir.
+- `GET /api/clinic/appointments?date=2026-12-18` — Belirtilen tarihteki randevuları filtreler.
+
+**Örnek İstek:**
+```http
+GET /api/clinic/veterinarians HTTP/1.1
+Host: localhost:7230
+Accept: application/json
+```
+
+**Örnek Cevap (`200 OK`):**
+```json
+[
+  {
+    "id": 1,
+    "fullName": "Dr. Ahmet Yılmaz",
+    "specialty": "Küçük Hayvan & İç Hastalıkları",
+    "clinicName": "Sakarya Pati Veteriner Kliniği",
+    "services": [
+      "Genel Muayene",
+      "Aşı Uygulaması",
+      "Diş Temizliği"
+    ]
+  },
+  {
+    "id": 2,
+    "fullName": "Dr. Zeynep Kaya",
+    "specialty": "Cerrahi & Egzotik Hayvan",
+    "clinicName": "Sakarya Pati Veteriner Kliniği",
+    "services": [
+      "Genel Muayene",
+      "Kısırlaştırma Operasyonu"
+    ]
+  }
+]
+```
+
+### REST API Ekran Görüntüsü
+<img width="1916" height="924" alt="image" src="https://github.com/user-attachments/assets/c0ba5522-58a2-4ee0-ac92-70337ca2b049" />
+
+## 4. MCP (Model Context Protocol) Araçları
+`/mcp` uç noktası `.RequireAuthorization()` ile korunmakta olup `VetClinicMcpTools` sınıfı üzerinden giriş yapan kullanıcının rolüne göre veri izolasyonu sağlar:
+- `GetMyPets`: Giriş yapan üyenin kendi evcil hayvanlarını listeler.
+- `GetMyAppointments`: Kullanıcının rolüne göre (Üye, Veteriner veya Admin) yetkili olduğu randevuları getirir.
+- `GetAvailableVeterinarians`: Klinikteki aktif veteriner hekimleri ve hizmetleri sorgular.
+
+### MCP İstemci Çağrısı Ekran Görüntüsü
+
+## 5. Uygulama Ekran Görüntüleri
