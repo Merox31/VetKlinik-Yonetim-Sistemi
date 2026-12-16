@@ -20,15 +20,3 @@ Sakarya Üniversitesi Web Programlama dersi kapsamında geliştirilmiş; rol tab
 - **Üye 2:** `uye2@sakarya.edu.tr`
 
 ## 2. Veritabanı Modeli (ER Diyagramı)
-
-```mermaid
-erDiagram
-    ApplicationUser ||--o{ Pet : "sahip olur"
-    ApplicationUser ||--o| Veterinarian : "hesabi"
-    Clinic ||--o{ Veterinarian : "calistirir"
-    Clinic ||--o{ ServiceItem : "sunar"
-    Veterinarian ||--o{ VeterinarianSchedule : "calisma saati"
-    Veterinarian ||--o{ Appointment : "bakar"
-    Pet ||--o{ Appointment : "randevu alir"
-    Pet ||--o{ VaccinationRecord : "asi kaydi"
-    ServiceItem ||--o{ Appointment : "hizmet turu"
